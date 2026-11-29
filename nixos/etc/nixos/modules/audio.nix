@@ -1,4 +1,4 @@
-{ pkgs, ... }:
+{ lib, pkgs, ... }:
 
 let
   soundbarSink = "alsa_output.usb-Razer_Razer_Leviathan_V2_X_000000000000000-01.iec958-stereo";
@@ -37,6 +37,25 @@ in
   services.udev.extraRules = ''
     ACTION=="add", SUBSYSTEM=="sound", KERNEL=="controlC*", ATTRS{idVendor}=="1532", ATTRS{idProduct}=="054a", ENV{SYSTEMD_USER_WANTS}+="soundbar-detect.service"
   '';
+
+  # Virtual mic for Discord: the default mic, plus the piano while `piano` runs.
+  # Loaded via context.modules inside the daemon it never showed up in pipewire-pulse.
+  systemd.user.services.discord-mix = {
+    description = "Mic + Piano virtual source";
+    after = [ "pipewire.service" ];
+    bindsTo = [ "pipewire.service" ];
+    wantedBy = [ "pipewire.service" ];
+    serviceConfig = {
+      ExecStart = lib.escapeShellArgs [
+        "${pkgs.pipewire}/bin/pw-loopback"
+        "--name"
+        "discord-mix"
+        "--capture-props=node.name=discord-mix-in node.passive=true"
+        "--playback-props=media.class=Audio/Source node.name=discord-mix node.description=\"Mic + Piano\""
+      ];
+      Restart = "on-failure";
+    };
+  };
 
   systemd.user.services.soundbar-detect = {
     description = "Make sure PipeWire lists the Leviathan soundbar when it powers on";

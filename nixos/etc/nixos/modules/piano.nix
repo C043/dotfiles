@@ -19,6 +19,12 @@ let
       if [ -n "$keyboard" ]; then
         "$pw_link" "$keyboard" piano:input
         echo "piano: ready"
+        # Feed the "Mic + Piano" source too (audio.nix); its input follows the mic's channels.
+        for out in piano:output_1 piano:output_2; do
+          "$pw_link" -i | grep '^discord-mix-in:' | while IFS= read -r in; do
+            "$pw_link" "$out" "$in"
+          done
+        done
       else
         echo "piano: Keystation not found, connect it and restart" >&2
       fi
