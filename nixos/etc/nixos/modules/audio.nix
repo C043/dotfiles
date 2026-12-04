@@ -57,6 +57,25 @@ in
     };
   };
 
+  # Virtual mic with only the piano (e.g. for Pianote). No autoconnect, so the real mic
+  # never gets in and the input stays stereo; `piano` links its outputs here.
+  systemd.user.services.piano-only = {
+    description = "Piano-only virtual source";
+    after = [ "pipewire.service" ];
+    bindsTo = [ "pipewire.service" ];
+    wantedBy = [ "pipewire.service" ];
+    serviceConfig = {
+      ExecStart = lib.escapeShellArgs [
+        "${pkgs.pipewire}/bin/pw-loopback"
+        "--name"
+        "piano-only"
+        "--capture-props=node.name=piano-only-in node.autoconnect=false"
+        "--playback-props=media.class=Audio/Source node.name=piano-only node.description=\"Piano\""
+      ];
+      Restart = "on-failure";
+    };
+  };
+
   systemd.user.services.soundbar-detect = {
     description = "Make sure PipeWire lists the Leviathan soundbar when it powers on";
     after = [ "wireplumber.service" ];

@@ -25,6 +25,9 @@ let
             "$pw_link" "$out" "$in"
           done
         done
+        # And the "Piano" source (audio.nix), left/right into its stereo input.
+        "$pw_link" piano:output_1 piano-only-in:input_FL
+        "$pw_link" piano:output_2 piano-only-in:input_FR
       else
         echo "piano: Keystation not found, connect it and restart" >&2
       fi
