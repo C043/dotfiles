@@ -19,6 +19,33 @@ let
     hash = "sha256-8WH1eP/HcH/EbvjcyTWR4ze4WcD8AUh9D0LcLHdgzyU=";
   };
 
+  # Sample libraries from github.com/sfzinstruments (licence/credit per line).
+  sfzLib = repo: rev: hash: pkgs.fetchFromGitHub {
+    name = repo;
+    owner = "sfzinstruments";
+    inherit repo rev hash;
+  };
+  libs = {
+    cithara = sfzLib "cithara-barbarica" "a47c10dc4a26538a8a56d31d3436488138292ca2" "sha256-sidghLvMpmy4EZ34G8adnLE7bbW6TH/9KTsLmU82eoU="; # 10-string medieval lyre, CC0
+    orgueEglise = sfzLib "OrgueEglise" "cd027185ed418b6c38783420da4648fad34947ce" "sha256-rX7CvwJRjadBFqmWLZG1CfZGZpmHH4wHdXjScmI5Xkk="; # church organ, converted by S. Christian Collins
+    krumhorn = sfzLib "Krumhorn" "c708d3d07e84e435ca9f2daa5d98fa1dbfcecd74" "sha256-DKXqo4PP0xnaYcneOjRjI6MoP+STkkJIlO44VUdFWBs="; # krumhorn sampled from an Ensoniq EPS, converted by S. Christian Collins
+    gtown = sfzLib "GTownChurchSamplingProject" "6a1454ad43c24a91b1a55ae053dd8b0e148969e4" "sha256-oMSGoVnTIshME9gNIRqowL7voIDIqWc0pyEedTWTAi4="; # G-Town Church Sampling Project by Tobias Marberger, CC Sampling Plus 1.0
+    zither = sfzLib "hungarian_zither" "973d9445ba890661a4f4cd8e417d36134fb5f337" "sha256-QqvjQ/L3k7Ed1hb5e5arYxP/+wN7v6xoRf4YxrxMYE4="; # Hungarian zither in G, CC0
+    erhu = sfzLib "aliexpress-erhu" "6615047b2fd06126877483e97b8bb4af9d00b080" "sha256-++TlGj3HLxmwFLbQ1jet8VDJ1uCxEuy44GX7iitORaM="; # erhu, CC0
+    ePianos = sfzLib "GregSullivan.E-Pianos" "8c3e581acda3594b553948ff0222d4f84a698376" "sha256-tpPNz1ev6AcoTfPMGbfTTTu2wbp6OG1m0f6pCJi9KAM="; # Greg Sullivan's Wurlitzer EP200, Pianet T and CP80, CC-BY-3.0
+    osiris = sfzLib "Osiris_Piano" "18c6afccb60cff458edbf7c394571783e074e1e9" "sha256-qtvajJLYe8Jwcu27WjepKhbZkgmVgRph3UL0bSmSm4g="; # Osiris Piano by Versilian Studios and Karoryfer, CC0
+    scaryPiano = sfzLib "karoryfer.scarypiano" "46305e8cb71239bfa861fbe8487dd12b8d8de40c" "sha256-LDKzHo81o4REHLAbez+B3C7dWKGUg8GHMTyEKGXwjtU="; # Karoryfer Scarypiano, CC0
+    steelDrum = sfzLib "jlearman.SteelDrum" "dc15a36ad69a43b0d240fcbd0cc78fbc61b2b47e" "sha256-ReKlaYaj/DNP13ke1l5xBr18owyza9QCCRjK04b/NZc="; # jSteelDrum by Jeff Learman, public domain (Unlicense)
+    marimba = sfzLib "Terkelsen.Marimba" "473e8dc5df1d8cafe3cde8d934e5be40f72e1d1e" "sha256-6n5DQ+EzDsfTh9hQyivGVNpD+YEGygQ/CcfMJJ9WXe8="; # Terkelsen's Marimba, converted by S. Christian Collins
+    cello = sfzLib "karoryfer-bigcat.cello" "6fd75fbfc1dbb3109bf26220ba1adea46188a18b" "sha256-AvrpoMLofTMHc3p4hkOsDUL8mzPwafJ0qIRxKgQ//Mc="; # Karoryfer x bigcat cello, CC0
+    sax = sfzLib "MTG.SoloSax" "b494d256549b3d088fdec176ce82867f8a1f58b2" "sha256-nJi75mA/GBoUqBXMUwvOJQXhVPA1G3ElEPa/dtPd2KI="; # MTG solo saxophones, CC-BY-4.0
+    flute = sfzLib "Ixox.Flute" "0cc54468bb0d2d9b32921958585caad65ba8df21" "sha256-aftQWu4X88x8yCJxWOa8g5mqfYzmZqr3C6T9dETJsPo="; # Ixox flute by Xavier Hosxe, CC-BY-4.0
+    warTuba = sfzLib "karoryfer.war-tuba" "5b62dd6ef6b00281bb734769e44a63f5e013018a" "sha256-xuA6X6zyeJVNLcv9qEvP0CyC2PiIiIKpNs8wxPKthdg="; # Karoryfer War Tuba, CC0
+    virtuosityDrums = sfzLib "virtuosity_drums" "9f04cf9a734527edfbb0a4eee1f674e45bbf71bc" "sha256-F7PtbG+gn4PvPH/BwUTgkto+5ex2HB6B4ZTGTAYEO4M="; # Virtuosity Drums jazz kit, CC0
+    nakedDrums = sfzLib "WilkinsonAudio.NakedDrums" "407732a548606ac715ad8f3fbac63d9f4df77c0d" "sha256-BlNgTuU9LhkqkW+gLz5i206DWW+HTimwZ54+U1MiRwE="; # Wilkinson Audio Naked Drums, CC-BY-4.0
+    retroDrums = sfzLib "TicTokMen.RetroDrums1" "0d1ba0a79f7616b302deb762f7390ba3c3cd1662" "sha256-sFBs2KNZ3l8XceI+C6/Q4x1vczO6n9ucF9zdIzia03Y="; # Tic Tok Men retro drum machines, converted by S. Christian Collins
+  };
+
   # The sounds below use sfizz's built-in oscillators, so no samples to download.
   # Velocity maps linearly from 10% to 100% gain (the SFZ default curve is
   # quadratic, which leaves soft notes nearly silent).
@@ -289,6 +316,34 @@ let
       echo "  --dungeon          dungeon synth: strings and horn layered"
       echo "  --dungeon-strings  dungeon synth string pad"
       echo "  --dungeon-horn     dungeon synth horn"
+      echo "  --cithara          medieval lyre (E3-C5)"
+      echo "  --church-organ     church organ, full stops"
+      echo "  --krumhorn         krumhorn"
+      echo "  --zither           Hungarian zither strums (G2-C5)"
+      echo "  --erhu             erhu (D3-A4)"
+      echo "  --glass-harmonica  glass harmonica (C4-G#5)"
+      echo "  --toy-glockenspiel toy glockenspiel"
+      echo "  --wood-pipe        wooden pipe"
+      echo "  --waterbowl        water bowl (C3 up)"
+      echo "  --mandolin         mandolin (C3 up)"
+      echo "  --wurlitzer        Wurlitzer EP200 electric piano"
+      echo "  --pianet           Hohner Pianet T"
+      echo "  --cp80             Yamaha CP80 electric grand"
+      echo "  --osiris           Osiris piano"
+      echo "  --scary-piano      scary piano"
+      echo "  --steel-drum       steel drum (F#3-F#6)"
+      echo "  --marimba          marimba"
+      echo "  --cello            cello, bowed"
+      echo "  --cello-pizz       cello, pizzicato"
+      echo "  --sax-soprano      soprano sax (C4 up)"
+      echo "  --sax-alto         alto sax (C#3-A5)"
+      echo "  --sax-tenor        tenor sax"
+      echo "  --sax-baritone     baritone sax (C2-A4)"
+      echo "  --flute            flute (C4-C7)"
+      echo "  --war-tuba         war tuba (D#1-E4)"
+      echo "  --drums            acoustic jazz kit, GM layout (C2 kick, D2 snare...)"
+      echo "  --naked-drums      acoustic rock kit, GM layout"
+      echo "  --retro-drums      retro drum machines, one per octave"
     }
 
     case "''${1:---piano}" in
@@ -306,6 +361,34 @@ let
       --dungeon) sfz="${dungeon}" ;;
       --dungeon-strings) sfz="${dungeonStrings}" ;;
       --dungeon-horn) sfz="${dungeonHorn}" ;;
+      --cithara) sfz="${libs.cithara}/Programs/02-cithara_barbarica_finger.sfz" ;;
+      --church-organ) sfz="${libs.orgueEglise}/Orgue Eglise Full.sfz" ;;
+      --krumhorn) sfz="${libs.krumhorn}/Krumhorn.sfz" ;;
+      --zither) sfz="${libs.zither}/Programs/hungarian_zither.sfz" ;;
+      --erhu) sfz="${libs.erhu}/Programs/02-erhu_long.sfz" ;;
+      --glass-harmonica) sfz="${libs.gtown}/G-Town Church Sampling Project/Fake_Glass_Harmonica.sfz" ;;
+      --toy-glockenspiel) sfz="${libs.gtown}/G-Town Church Sampling Project/Toy_Glockenspiel.sfz" ;;
+      --wood-pipe) sfz="${libs.gtown}/G-Town Church Sampling Project/Wood_Pipe.sfz" ;;
+      --waterbowl) sfz="${libs.gtown}/G-Town Church Sampling Project/Waterbowl.sfz" ;;
+      --mandolin) sfz="${libs.gtown}/G-Town Church Sampling Project/Mandolin.sfz" ;;
+      --wurlitzer) sfz="${libs.ePianos}/Wurlitzer EP200/Wurlitzer EP200.sfz" ;;
+      --pianet) sfz="${libs.ePianos}/Pianet T/Pianet T.sfz" ;;
+      --cp80) sfz="${libs.ePianos}/CP80/CP80.sfz" ;;
+      --osiris) sfz="${libs.osiris}/Programs/01-natural.sfz" ;;
+      --scary-piano) sfz="${libs.scaryPiano}/Programs/Scarypiano.sfz" ;;
+      --steel-drum) sfz="${libs.steelDrum}/jSteelDrum.sfz" ;;
+      --marimba) sfz="${libs.marimba}/Terkelsen's Marimba - xfade.sfz" ;;
+      --cello) sfz="${libs.cello}/Programs/01- Bowed (velocity layer).sfz" ;;
+      --cello-pizz) sfz="${libs.cello}/Programs/03- Plucked.sfz" ;;
+      --sax-soprano) sfz="${libs.sax}/MTG Solo Saxophones/MTG Soprano Sax.sfz" ;;
+      --sax-alto) sfz="${libs.sax}/MTG Solo Saxophones/MTG Alto Sax.sfz" ;;
+      --sax-tenor) sfz="${libs.sax}/MTG Solo Saxophones/MTG Tenor Sax.sfz" ;;
+      --sax-baritone) sfz="${libs.sax}/MTG Solo Saxophones/MTG Baritone Sax.sfz" ;;
+      --flute) sfz="${libs.flute}/Ixox Flute.sfz" ;;
+      --war-tuba) sfz="${libs.warTuba}/Programs/2-solo-poly.sfz" ;;
+      --drums) sfz="${libs.virtuosityDrums}/Programs/02-full-kit.sfz" ;;
+      --naked-drums) sfz="${libs.nakedDrums}/Wilkinson Audio/Naked Drums/User/Naked Drums GM.sfz" ;;
+      --retro-drums) sfz="${libs.retroDrums}/Tic Tok Men RetroDrums 1.sfz" ;;
       -h | --help) usage; exit 0 ;;
       *) usage >&2; exit 1 ;;
     esac
