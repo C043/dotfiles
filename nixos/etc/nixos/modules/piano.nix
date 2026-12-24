@@ -300,7 +300,10 @@ let
     pw_link=${pkgs.pipewire}/bin/pw-link
 
     usage() {
-      echo "usage: piano [SOUND]"
+      echo "usage: piano [--volume PERCENT] [SOUND]"
+      echo "  --volume PERCENT   loudness, as in pavucontrol (100 = unchanged, e.g. 150)."
+      echo "                     Without it the last volume is kept. Live: the \"Piano\""
+      echo "                     stream in pavucontrol's Playback tab."
       echo "sounds:"
       echo "  --piano            Salamander Grand Piano (default)"
       echo "  --rhodes           Rhodes Mark I electric piano (mod wheel: stereo width)"
@@ -346,7 +349,21 @@ let
       echo "  --retro-drums      retro drum machines, one per octave"
     }
 
-    case "''${1:---piano}" in
+    volume=
+    sound=--piano
+    while [ $# -gt 0 ]; do
+      case "$1" in
+        -h | --help) usage; exit 0 ;;
+        --volume) [ $# -ge 2 ] || { usage >&2; exit 1; }; volume=$2; shift 2 ;;
+        --volume=*) volume=''${1#--volume=}; shift ;;
+        *) sound=$1; shift ;;
+      esac
+    done
+    case "$volume" in
+      *[!0-9]*) echo "piano: --volume takes a whole percentage, e.g. 150" >&2; exit 1 ;;
+    esac
+
+    case "$sound" in
       --piano) sfz="${salamander}/Salamander Grand Piano V3.sfz" ;;
       --rhodes) sfz="${rhodes}/jRhodes3d-st.sfz" ;;
       --synth) sfz="${synth}" ;;
@@ -389,24 +406,49 @@ let
       --drums) sfz="${libs.virtuosityDrums}/Programs/02-full-kit.sfz" ;;
       --naked-drums) sfz="${libs.nakedDrums}/Wilkinson Audio/Naked Drums/User/Naked Drums GM.sfz" ;;
       --retro-drums) sfz="${libs.retroDrums}/Tic Tok Men RetroDrums 1.sfz" ;;
-      -h | --help) usage; exit 0 ;;
       *) usage >&2; exit 1 ;;
     esac
+
+    # sfizz has no gain setting and PipeWire can't set a JACK client's volume, so its
+    # sound goes through a loopback stream: "Piano" in pavucontrol, where it can go
+    # above 100%. Everything after it (speakers, Discord, Pianote) gets that volume.
+    ${pkgs.pipewire}/bin/pw-loopback \
+      --name piano-volume \
+      --capture-props="node.name=piano-in node.autoconnect=false" \
+      --playback-props="node.name=piano-out node.description=Piano media.name=Piano" &
+    loopback=$!
+    trap 'kill "$loopback" 2>/dev/null' EXIT
+    trap 'exit 130' INT TERM HUP
+
+    connect_audio() {
+      for _ in $(${pkgs.coreutils}/bin/seq 50); do
+        "$pw_link" -i | grep -q '^piano-in:input_FR$' && break
+        ${pkgs.coreutils}/bin/sleep 0.1
+      done
+      "$pw_link" piano:output_1 piano-in:input_FL
+      "$pw_link" piano:output_2 piano-in:input_FR
+      if [ -n "$volume" ]; then
+        # pavucontrol's percentage is cubic: 150% is 1.5^3 = 3.375x amplitude.
+        gain=$(${pkgs.gawk}/bin/awk -v p="$volume" 'BEGIN { printf "%.4f", (p / 100) ^ 3 }')
+        ${pkgs.pipewire}/bin/pw-cli set-param piano-out Props \
+          "{ channelVolumes: [ $gain, $gain ] }" >/dev/null
+      fi
+      # Feed the "Mic + Piano" source too (audio.nix); its input follows the mic's channels.
+      for out in piano-out:output_FL piano-out:output_FR; do
+        "$pw_link" -i | grep '^discord-mix-in:' | while IFS= read -r in; do
+          "$pw_link" "$out" "$in"
+        done
+      done
+      # And the "Piano" source (audio.nix), left/right into its stereo input.
+      "$pw_link" piano-out:output_FL piano-only-in:input_FL
+      "$pw_link" piano-out:output_FR piano-only-in:input_FR
+    }
 
     connect_keyboard() {
       keyboard=$("$pw_link" -o | grep -m1 'Keystation.*(USB MIDI)')
       if [ -n "$keyboard" ]; then
         "$pw_link" "$keyboard" piano:input
         echo "piano: ready"
-        # Feed the "Mic + Piano" source too (audio.nix); its input follows the mic's channels.
-        for out in piano:output_1 piano:output_2; do
-          "$pw_link" -i | grep '^discord-mix-in:' | while IFS= read -r in; do
-            "$pw_link" "$out" "$in"
-          done
-        done
-        # And the "Piano" source (audio.nix), left/right into its stereo input.
-        "$pw_link" piano:output_1 piano-only-in:input_FL
-        "$pw_link" piano:output_2 piano-only-in:input_FR
       else
         echo "piano: Keystation not found, connect it and restart" >&2
       fi
@@ -416,13 +458,12 @@ let
     ${pkgs.coreutils}/bin/sleep infinity |
       ${pkgs.coreutils}/bin/stdbuf -oL ${pkgs.pipewire.jack}/bin/pw-jack ${pkgs.sfizz}/bin/sfizz_jack \
       --client_name piano \
-      --jack_autoconnect=true \
       --num_voices 128 \
       "$sfz" 2>&1 |
       while IFS= read -r line; do
         case "$line" in
           # A note arriving mid-load trips an assert in sfizz, so link only after it.
-          "Instrument loaded:"*) connect_keyboard ;;
+          "Instrument loaded:"*) connect_audio; connect_keyboard ;;
           # Printed for every note when the loader threads can't get realtime priority.
           *"Cannot set current thread scheduling"*) ;;
           *) printf '%s\n' "$line" ;;
